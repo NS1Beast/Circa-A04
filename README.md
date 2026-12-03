@@ -1,164 +1,221 @@
-# Bài thực hành A04 — ORWA
+# Bài test mã đề A04
 
-Giải pháp cho 3 bài thực hành mã đề **A04 - ORWA**, tổ chức gọn theo từng module kèm bộ kiểm thử tự động `pytest` (**106/106 test pass**).
+Giải pháp cho 3 bài thực hành (A04), được tổ chức theo cấu trúc thư mục gọn gàng kèm bộ kiểm thử tự động bằng `pytest`.
 
-## Bắt đầu nhanh (Quick Start)
+## 1. Cấu trúc thư mục
 
-```powershell
-# 1. Cài pytest (chỉ cần cho chạy test; 3 script trong src/ dùng thuần thư viện chuẩn Python 3.12+)
-pip install pytest
-
-# 2. Chạy Bài 1 (xuất clean.csv, excluded.csv, summary.json ở thư mục gốc)
-python src/clean_orders.py
-
-# 3. Chạy Bài 2 (v1) và Bài 3 (v2)
-python src/v1.py data/sample_v1.json
-python src/v2.py data/sample_v2.json
-
-# 4. Chạy toàn bộ unit test
-.\tests\run_tests.bat
+```text
+.
+├── data/
+│   ├── orders.csv          # Dữ liệu đơn hàng thô (50 dòng dữ liệu + 1 header)
+│   ├── report.txt          # Báo cáo nháp ban đầu cần kiểm tra & sửa lỗi
+│   ├── sample_v1.json      # Dữ liệu mẫu đầu vào cho Bài 2 (v1)
+│   └── sample_v2.json      # Dữ liệu mẫu đầu vào cho Bài 3 (v2)
+├── src/
+│   ├── clean_orders.py     # Bài 1: làm sạch & tổng hợp doanh thu đơn hàng
+│   ├── v1.py               # Bài 2: tính thanh toán phiên bản v1
+│   └── v2.py               # Bài 3: tính thanh toán phiên bản v2 (thêm eligible)
+├── tests/
+│   ├── test_clean_orders.py
+│   ├── test_v1.py
+│   └── test_v2.py
+├── clean.csv               # Kết quả Bài 1: 20 đơn hàng hợp lệ
+├── excluded.csv            # Kết quả Bài 1: 30 dòng bị loại và lý do
+├── summary.json            # Kết quả Bài 1: tổng hợp số đơn và doanh thu
+└── README.md
 ```
 
 ---
 
-## 1. Cấu trúc dự án
+## 2. Hướng dẫn cài đặt và chạy lệnh
 
-| Đường dẫn | Vai trò |
-| :--- | :--- |
-| `data/` | Dữ liệu gốc (`orders.csv`, `report.txt`, `sample_v1.json`, `sample_v2.json`) |
-| `src/clean_orders.py` | **Bài 1:** Làm sạch đơn hàng, khử trùng lặp, quy đổi USD → VND, tổng hợp doanh thu |
-| `src/v1.py` | **Bài 2:** Tính thanh toán phiên bản `v1` (file JSON hoặc `stdin` → `stdout`) |
-| `src/v2.py` | **Bài 3:** Tính thanh toán phiên bản `v2` (thêm trường `eligible`) |
-| `tests/` | Bộ unit test `pytest` cho cả 3 bài, regression test `v2` vs `v1` và script `run_tests.bat` |
-| `clean.csv`, `excluded.csv`, `summary.json` | Kết quả đầu ra của Bài 1 tại thư mục gốc |
+### Yêu cầu môi trường
+- Python `3.12+` (không cần thư viện ngoài cho 3 script chính trong `src/`).
+- `pytest` để chạy bộ unit test:
 
----
+```bash
+pip install pytest
+```
 
-## 2. Hướng dẫn chạy chi tiết
+### Chạy Bài 1 (`clean_orders.py`)
 
-### Bài 1 — Làm sạch dữ liệu
+Đọc `data/orders.csv` và xuất `clean.csv`, `excluded.csv`, `summary.json` tại thư mục project:
+
 ```bash
 python src/clean_orders.py
 ```
-Đọc `data/orders.csv` và ghi 3 file `clean.csv`, `excluded.csv`, `summary.json` ra thư mục gốc.
 
-### Bài 2 (`v1`) & Bài 3 (`v2`) — Tính thanh toán
-Cả hai script nhận mảng JSON từ **tham số file** hoặc **stdin** và trả về mảng JSON qua **stdout**:
+### Chạy Bài 2 (`v1.py`) và Bài 3 (`v2.py`)
 
-| Cách chạy | Phiên bản `v1` | Phiên bản `v2` |
-| :--- | :--- | :--- |
-| Từ file JSON | `python src/v1.py data/sample_v1.json` | `python src/v2.py data/sample_v2.json` |
-| Từ `stdin` (PowerShell) | `Get-Content data/sample_v1.json -Raw \| python src/v1.py` | `Get-Content data/sample_v2.json -Raw \| python src/v2.py` |
-| Từ `stdin` (bash/zsh) | `python src/v1.py < data/sample_v1.json` | `python src/v2.py < data/sample_v2.json` |
+Cả 2 phiên bản đều hỗ trợ đọc mảng JSON từ **tham số file** hoặc **stdin** và xuất mảng JSON ra **stdout**:
 
-### Kiểm thử tự động
-```powershell
-.\tests\run_tests.bat          # Chạy toàn bộ 106 test (hoặc python -m pytest -v)
-.\tests\run_tests.bat -k v2    # Lọc chạy riêng test của v2
+**Phiên bản v1:**
+```bash
+# Đọc từ file
+python src/v1.py data/sample_v1.json
+
+# Hoặc đọc từ stdin (PowerShell)
+Get-Content data/sample_v1.json -Raw | python src/v1.py
+
+# Hoặc đọc từ stdin (bash/zsh)
+python src/v1.py < data/sample_v1.json
+```
+
+**Phiên bản v2:**
+```bash
+# Đọc từ file
+python src/v2.py data/sample_v2.json
+
+# Hoặc đọc từ stdin (PowerShell)
+Get-Content data/sample_v2.json -Raw | python src/v2.py
+
+# Hoặc đọc từ stdin (bash/zsh)
+python src/v2.py < data/sample_v2.json
+```
+
+### Chạy kiểm thử tự động (`pytest`)
+
+```bash
+python -m pytest -v
 ```
 
 ---
 
-## 3. Bài 1: Kết quả, phân tích lỗi `report.txt` & đối chiếu
+## 3. Bài 1 — Phân tích lỗi `report.txt`, kết quả & đối chiếu
 
-### 1. Số liệu sau làm sạch
+### Kết quả thực tế sau làm sạch (`summary.json`)
+- **Số đơn hợp lệ (`valid_orders`)**: `20`
+- **Số dòng bị loại (`excluded.csv`)**: `30` (22 `STATUS`, 5 `DUPLICATE`, 1 `MISSING_AMOUNT`, 1 `NEGATIVE_AMOUNT`, 1 `CURRENCY`)
+- **Tổng doanh thu (`revenue_vnd`)**: `10,565,600 VND`
+- **Doanh thu theo khách hàng (`revenue_by_customer`)**:
+  - `C01`: `2,000,000 VND`
+  - `C02`: `2,120,000 VND` *(cao nhất)*
+  - `C03`: `1,930,000 VND`
+  - `C04`: `1,600,000 VND`
+  - `C05`: `590,000 VND`
+  - `C06`: `340,000 VND`
+  - `C07`: `1,985,600 VND`
 
-| Chỉ số | Báo cáo nháp (`report.txt`) | Kết quả chuẩn (`summary.json`) |
-| :--- | :---: | :---: |
-| Số dòng dữ liệu xử lý | 50 dòng thô | **20** đơn hợp lệ / **30** dòng loại |
-| Tổng doanh thu | 23,110,148 VND | **10,565,600 VND** |
-| Khách hàng doanh thu cao nhất | Không nêu cụ thể | **C02** (`2,120,000 VND`) |
+### Giải thích các sai sót trong `report.txt`
+Báo cáo nháp viết: *"số dòng = 50; doanh thu = 23,110,148 VND (cộng trực tiếp cột amount). Kết luận: khách hàng có doanh thu cao nhất là khách hàng có lợi nhuận cao nhất; nên cấp toàn bộ ngân sách ưu đãi cho khách hàng đó."*
 
-<details>
-<summary><strong>Chi tiết doanh thu theo khách hàng & phân loại 30 dòng bị loại</strong></summary>
+Báo cáo này mắc cả **sai sót về xử lý dữ liệu** lẫn **sai lầm về suy luận kinh doanh**:
+1. **Không loại bỏ đơn chưa hoàn thành (`STATUS`)**: Cộng gộp cả `CANCELLED`, `REFUNDED`, `PENDING` (22 dòng), làm thổi phồng doanh thu.
+2. **Không khử trùng lặp (`DUPLICATE`)**: Tính đúp 5 dòng lặp lại (`O001` dòng 14, `O006` dòng 41, `O030` dòng 42, `O012` dòng 45, `O002` dòng 49).
+3. **Cộng trực tiếp khác đơn vị tiền tệ (`CURRENCY`)**:
+   - Cộng trực tiếp `24` (USD ở dòng 16 `O006`, thực tế phải quy đổi `24 * 24,400 = 585,600 VND`).
+   - Cộng cả `200` (EUR ở dòng 34 `O024` — loại tiền tệ không được hỗ trợ).
+4. **Không kiểm tra giá trị bất thường (`NEGATIVE_AMOUNT`, `MISSING_AMOUNT`)**: Cộng cả số âm `-100` ở dòng 24 (`O018`) và bỏ qua kiểm tra dòng thiếu số tiền (`O012` ở dòng 43, 45). Lưu ý con số `23,110,148` có đuôi `148` chính là do cộng thô `24 + 24 + 200 - 100 = 148`.
+5. **Đánh đồng doanh thu với lợi nhuận & phân bổ ngân sách cực đoan**: Kết luận *"khách hàng có doanh thu cao nhất là khách hàng có lợi nhuận cao nhất; nên cấp toàn bộ ngân sách ưu đãi cho khách hàng đó"* là thiếu căn cứ.
 
-**Doanh thu theo khách hàng (`revenue_by_customer`):**
-
-| Mã KH | Doanh thu (VND) | Ghi chú |
-| :---: | :---: | :--- |
-| `C02` | **2,120,000** | Cao nhất |
-| `C01` | 2,000,000 | |
-| `C07` | 1,985,600 | Gồm `O006` (`24 USD = 585,600 VND`) |
-| `C03` | 1,930,000 | Gồm `O030` (`0 VND`, vẫn tính hợp lệ) |
-| `C04` | 1,600,000 | |
-| `C05` | 590,000 | |
-| `C06` | 340,000 | |
-| **Tổng** | **10,565,600** | Khớp 100% `summary.json` |
-
-**Phân bố 30 dòng bị loại (`excluded.csv`):**
-
-| Lý do (`reason`) | Số lượng | Ví dụ tiêu biểu |
-| :--- | :---: | :--- |
-| `STATUS` | 22 | `CANCELLED`, `REFUNDED`, `PENDING` |
-| `DUPLICATE` | 5 | Dòng 14 (`O001`), 41 (`O006`), 42 (`O030`), 45 (`O012`), 49 (`O002`) |
-| `MISSING_AMOUNT` | 1 | Dòng 43 (`O012` thiếu `amount`) |
-| `NEGATIVE_AMOUNT` | 1 | Dòng 24 (`O018`, `amount = -100`) |
-| `CURRENCY` | 1 | Dòng 34 (`O024`, `200 EUR` không hỗ trợ) |
-
-</details>
-
-### 2. Sai sót trong `report.txt`
-Báo cáo nháp cộng trực tiếp toàn bộ cột `amount` ra `23,110,148 VND` và kết luận *"khách hàng doanh thu cao nhất là lợi nhuận cao nhất; nên cấp toàn bộ ngân sách ưu đãi cho khách hàng đó"*. Có 5 lỗi chính:
-1. **Tính cả đơn chưa hoàn thành (`STATUS`)**: cộng 22 đơn `CANCELLED`, `REFUNDED`, `PENDING`.
-2. **Không khử trùng lặp (`DUPLICATE`)**: cộng đúp 5 dòng lặp `order_id`.
-3. **Cộng trực tiếp khác tiền tệ (`CURRENCY`)**: cộng thô `24` (USD ở dòng 16 thay vì quy đổi `585,600 VND`) và `200` (EUR ở dòng 34 — tiền tệ không hỗ trợ).
-4. **Không lọc giá trị lỗi (`MISSING_AMOUNT`, `NEGATIVE_AMOUNT`)**: cộng cả `-100` ở dòng 24 (`O018`) và bỏ qua kiểm tra dòng trống `O012`. *(Đuôi `148` của `23,110,148` chính là `24 + 24 + 200 - 100`)*.
-5. **Suy luận kinh doanh sai**: đánh đồng doanh thu với lợi nhuận và dồn 100% ngân sách cho một khách hàng.
-
-### 3. Có xác định được lợi nhuận & phân bổ ngân sách không?
-- **Không thể xác định lợi nhuận** vì `orders.csv` chỉ có doanh thu gộp (`amount`), không có thông tin chi phí.
-- **Không nên cấp toàn bộ ngân sách cho `C02`**: doanh thu top 4 (`C02`: 2.12M, `C01`: 2.00M, `C07`: 1.99M, `C03`: 1.93M) chênh lệch không lớn; dồn toàn bộ ngân sách vào 1 khách hàng vừa rủi ro tập trung vừa thiếu cơ sở hiệu quả.
+### Có thể xác định lợi nhuận và phân bổ ngân sách hay không? Cần dữ liệu gì thêm?
+- **Không thể xác định lợi nhuận** từ dữ liệu hiện tại vì `orders.csv` chỉ có doanh thu gộp (`amount`), hoàn toàn thiếu dữ liệu chi phí.
+- **Không nên cấp toàn bộ ngân sách ưu đãi cho một khách hàng (`C02`)** vì:
+  - Doanh thu cao không đồng nghĩa lợi nhuận cao (có thể mua hàng biên lợi nhuận thấp hoặc được trợ giá/freeship nhiều).
+  - Khoảng cách doanh thu giữa nhóm đầu (`C02`: 2.12M, `C01`: 2.00M, `C07`: 1.99M, `C03`: 1.93M) rất sát nhau; dồn 100% ngân sách cho 1 khách hàng gây rủi ro tập trung và bỏ lỡ cơ hội tăng trưởng ở các khách hàng tiềm năng khác.
 - **Dữ liệu cần bổ sung**:
-  - *Để tính lợi nhuận*: giá vốn (COGS), phí vận chuyển thực tế, chi phí khuyến mãi/voucher, phí thanh toán, chi phí hoàn/hủy, thuế.
-  - *Để phân bổ ngân sách*: biên lợi nhuận theo đơn/SKU, tần suất mua, độ nhạy khuyến mãi (uplift), tỷ lệ giữ chân (retention), CLV/CAC và trần ngân sách theo phân khúc.
+  - **Để tính lợi nhuận**: giá vốn hàng bán (COGS), chi phí vận chuyển thực tế công ty chịu, chi phí khuyến mãi/voucher đã cấp, phí cổng thanh toán, chi phí xử lý hoàn/hủy (`REFUNDED`/`CANCELLED`), thuế.
+  - **Để phân bổ ngân sách ưu đãi**: biên lợi nhuận theo khách hàng/đơn hàng, tần suất mua và độ co giãn theo khuyến mãi (uplift), tỷ lệ giữ chân (retention), giá trị vòng đời khách hàng (CLV), chi phí thu hút (CAC), và mục tiêu/ràng buộc chiến dịch (trần ngân sách mỗi khách hàng).
 
-### 4. Cách đối chiếu kết quả Bài 1
-- **Đếm dòng**: `20` dòng `clean.csv` + `30` dòng `excluded.csv` = `50` dòng dữ liệu gốc.
-- **Khớp tổng tiền**: `sum(clean.csv.revenue_vnd)` = `sum(revenue_by_customer)` = `summary.json.revenue_vnd` = `10,565,600`.
-- **Kiểm tra điểm biên**: `O030` (`0 VND`) được giữ; `O006` (`24 USD`) → `585,600 VND`; `O012` dòng 43 bị `MISSING_AMOUNT`, dòng 45 bị `DUPLICATE` đúng theo thứ tự ưu tiên (`DUPLICATE > STATUS > MISSING_AMOUNT > NEGATIVE_AMOUNT > CURRENCY`).
+### Cách đối chiếu kết quả Bài 1
+1. **Bảo toàn số dòng**: `valid_orders (20) + số dòng excluded.csv (30) = 50` (khớp 50 dòng dữ liệu trong `data/orders.csv`, header là dòng 1).
+2. **Nhất quán tổng doanh thu**: Tổng cột `revenue_vnd` trong `clean.csv` = tổng các giá trị trong `summary.json["revenue_by_customer"]` = `summary.json["revenue_vnd"]` = `10,565,600 VND`.
+3. **Kiểm tra các trường hợp biên**:
+   - Dòng 29 (`O030`, `amount=0`) có mặt trong `clean.csv` với `revenue_vnd=0`; dòng 42 (`O030` lặp lại) bị loại với lý do `DUPLICATE`.
+   - Dòng 16 (`O006`, `24 USD`) được quy đổi thành `585,600 VND`; dòng 41 bị loại `DUPLICATE`.
+   - Dòng 43 (`O012`, thiếu `amount`) bị loại `MISSING_AMOUNT`; dòng 45 (`O012` lặp lại) bị loại `DUPLICATE` đúng theo thứ tự ưu tiên (`trùng > trạng thái > thiếu số tiền > số âm > tiền tệ`).
+   - Dòng 24 (`O018`, `-100`) bị loại `NEGATIVE_AMOUNT`; dòng 34 (`O024`, `EUR`) bị loại `CURRENCY`.
 
 ---
 
-## 4. Bài 2 & Bài 3: So sánh `v1` vs `v2` và kết quả thực tế
+## 4. Bài 2 & Bài 3 — Thay đổi từ v1 sang v2 và kết quả chạy thực tế
 
-### Thay đổi từ `v1.py` sang `v2.py`
+### Thay đổi từ `src/v1.py` sang `src/v2.py`
+1. **Đầu vào**: Bổ sung trường `eligible` bắt buộc là số nguyên trong đoạn `[0, subtotal]` (từ chối `bool`, `float`, `str`, `null`, giá trị âm hoặc `> subtotal` bằng `error: "INVALID_INPUT"`).
+2. **Tính giảm giá tự động**: Chuyển cả điều kiện ngưỡng (`> 480,000`) và cơ sở tính mức giảm (`12%`, làm tròn xuống, tối đa `85,000 VND`) từ `subtotal` sang `eligible`.
+3. **Giữ nguyên các quy tắc theo `subtotal`**: Điều kiện miễn phí giao hàng (`subtotal >= 1,020,000`) và công thức tổng thanh toán (`subtotal - automatic_discount - voucher_discount + shipping`) vẫn dùng `subtotal` đầy đủ.
+4. **Tương thích ngược**: Khi `eligible == subtotal`, `v2.py` cho kết quả giống hệt `v1.py` (đã được kiểm chứng bằng regression test trên toàn bộ các mốc biên).
 
-| Hạng mục | `src/v1.py` (Bài 2) | `src/v2.py` (Bài 3) |
-| :--- | :--- | :--- |
-| Trường đầu vào | `id`, `subtotal`, `shipping` | Thêm `eligible` (`0 <= eligible <= subtotal`) |
-| Điều kiện giảm 12% (tối đa 85,000) | `subtotal > 480,000` | **`eligible > 480,000`** |
-| Cơ sở tính 12% (làm tròn xuống) | `subtotal` | **`eligible`** |
-| Điều kiện freeship (`>= 1,020,000`) | `subtotal` | `subtotal` *(giữ nguyên)* |
-| Tổng thanh toán (`total`) | `subtotal - automatic_discount - voucher_discount + shipping` | Giữ nguyên theo `subtotal` đầy đủ |
-| Tương thích ngược | — | Khi `eligible == subtotal`, kết quả giống hệt `v1` |
+### Kết quả chạy thực tế với `data/sample_v1.json`
 
-### Kết quả chạy thực tế với file mẫu
-
-Cả `python src/v1.py data/sample_v1.json` và `python src/v2.py data/sample_v2.json` đều cho kết quả giống nhau (vì `sample_v2.json` có `eligible == subtotal` và đều dưới ngưỡng `480,000`):
+Lệnh: `python src/v1.py data/sample_v1.json`
 
 ```json
 [
-  { "id": "S1", "automatic_discount": 0, "voucher_discount": 0, "shipping": 30000, "total": 30000 },
-  { "id": "S2", "automatic_discount": 0, "voucher_discount": 0, "shipping": 30000, "total": 30001 },
-  { "id": "S3", "automatic_discount": 0, "voucher_discount": 0, "shipping": 30000, "total": 509999 }
+  {
+    "id": "S1",
+    "automatic_discount": 0,
+    "voucher_discount": 0,
+    "shipping": 30000,
+    "total": 30000
+  },
+  {
+    "id": "S2",
+    "automatic_discount": 0,
+    "voucher_discount": 0,
+    "shipping": 30000,
+    "total": 30001
+  },
+  {
+    "id": "S3",
+    "automatic_discount": 0,
+    "voucher_discount": 0,
+    "shipping": 30000,
+    "total": 509999
+  }
 ]
 ```
 
----
+### Kết quả chạy thực tế với `data/sample_v2.json`
 
-## 5. Giả định, giới hạn & cách kiểm tra
+Lệnh: `python src/v2.py data/sample_v2.json`
+
+```json
+[
+  {
+    "id": "S1",
+    "automatic_discount": 0,
+    "voucher_discount": 0,
+    "shipping": 30000,
+    "total": 30000
+  },
+  {
+    "id": "S2",
+    "automatic_discount": 0,
+    "voucher_discount": 0,
+    "shipping": 30000,
+    "total": 30001
+  },
+  {
+    "id": "S3",
+    "automatic_discount": 0,
+    "voucher_discount": 0,
+    "shipping": 30000,
+    "total": 509999
+  }
+]
+```
+
+## 5. Giả định, giới hạn và cách kiểm tra kết quả
 
 ### Giả định & giới hạn
-- **Số học chính xác**: dùng chia nguyên `(x * 12) // 100` để làm tròn xuống, tránh sai số `float`.
-- **Kiểm tra kiểu chặt chẽ**: từ chối `bool` (`True`/`False`), `float`, `str`, `null`, số âm hoặc `> 1,000,000,000`; từ chối `id` rỗng/không phải chuỗi; bỏ qua trường dư thừa; cô lập lỗi từng phần tử (`INVALID_INPUT`) không làm dừng cả mảng.
-- **Định danh `id`**: giả định `id` đầu vào duy nhất theo mô tả đề bài (chương trình không chặn trùng `id` trong cùng mảng JSON).
-- **Bài 1**: ưu tiên `DUPLICATE` áp dụng trên mọi `order_id` đã gặp ở dòng trước (kể cả khi dòng đầu đã bị loại); tỷ giá cố định `1 USD = 24,400 VND`; khách hàng có đơn hợp lệ `0 VND` vẫn xuất hiện trong `revenue_by_customer`.
+- **Bài 1 (`clean_orders.py`)**:
+  - Thứ tự ưu tiên lý do loại trừ (`DUPLICATE > STATUS > MISSING_AMOUNT > NEGATIVE_AMOUNT > CURRENCY`) được kiểm tra theo thứ tự dòng đọc từ trên xuống; mọi `order_id` đã gặp ở dòng trước (dù dòng đầu hợp lệ hay bị loại) đều khiến các dòng trùng phía sau bị gắn `DUPLICATE` (khớp trường hợp `O012` ở dòng 43 và 45).
+  - Chỉ hỗ trợ 2 loại tiền tệ `VND` và `USD` với tỷ giá cố định `1 USD = 24,400 VND`; không tự suy đoán hay điền dữ liệu thiếu.
+  - Khách hàng có đơn hợp lệ bằng `0 VND` vẫn được ghi nhận vào `revenue_by_customer`; khách hàng không có bất kỳ đơn hợp lệ nào bị loại khỏi `revenue_by_customer`.
+- **Bài 2 & 3 (`v1.py`, `v2.py`)**:
+  - Sử dụng số học nguyên `(x * 12) // 100` để làm tròn xuống chính xác tuyệt đối, tránh sai số dấu phẩy động của `float` (ví dụ `480001 * 0.12`).
+  - `id` bắt buộc là chuỗi khác rỗng (sau `strip()`); trong phạm vi đầu vào hợp lệ, giả định `id` đã là duy nhất theo mô tả đề bài (chương trình không tự gắn lỗi trùng `id` trong một batch).
+  - Các trường dữ liệu dư thừa trên object đầu vào được bỏ qua; phần tử lỗi trả về `{"id": ..., "error": "INVALID_INPUT"}` và không làm gián đoạn các phần tử khác trong mảng.
+  - `voucher_discount` luôn bằng `0` theo quy tắc hiện hành.
 
-### Kiểm thử đã thực hiện (`.\tests\run_tests.bat` / `python -m pytest -v`)
-- `tests/test_clean_orders.py`: kiểm chứng dữ liệu thật `orders.csv`, thứ tự ưu tiên 5 lý do loại trừ, đơn `0 VND`, CSV rỗng có BOM.
-- `tests/test_v1.py`: kiểm chứng CLI (file & `stdin`), các mốc biên (`480,000/480,001`, trần `85,000` tại `708,333/708,334`, freeship `1,019,999/1,020,000`, `1,000,000,000`), bỏ qua trường dư, cô lập lỗi.
-- `tests/test_v2.py`: kiểm chứng logic `eligible`, kiểm tra freeship & `total` theo `subtotal`, validation `eligible`, và **regression test** đối chiếu `v2.solve(...) == v1.solve(...)` trên toàn bộ mốc biên khi `eligible == subtotal`.
+### Cách kiểm tra kết quả (Verification)
+- Chạy `python src/clean_orders.py` để tái tạo `clean.csv`, `excluded.csv`, `summary.json` từ `data/orders.csv`.
+- Chạy `python src/v1.py data/sample_v1.json` và `python src/v2.py data/sample_v2.json` (cả chế độ file argument và `stdin`).
+- Chạy `python -m pytest -v` (106 test cases pass):
+  - `tests/test_clean_orders.py`: kiểm chứng dữ liệu thực tế `orders.csv`, thứ tự ưu tiên 5 lý do loại trừ, khách hàng có đơn 0 VND, CSV rỗng có BOM (Byte Order Mark).
+  - `tests/test_v1.py`: kiểm chứng CLI file/stdin, các mốc biên `480,000 / 480,001`, trần `85,000` (`708,333 / 708,334`), mốc freeship `1,019,999 / 1,020,000`, biên tối đa `1,000,000,000`, bỏ qua trường dư, kiểm tra dữ liệu sai (`bool`, `float`, `str`, `null`, âm, quá giới hạn, thiếu trường), và cô lập lỗi trong mảng.
+  - `tests/test_v2.py`: kiểm chứng quy tắc `eligible`, kiểm chứng freeship & tổng tiền vẫn dựa trên `subtotal`, kiểm tra dữ liệu sai cho `eligible`, và **regression test** đối chiếu `v2.solve(...) == v1.solve(...)` trên toàn bộ các mốc biên khi `eligible == subtotal`.
 
 ### Ghi chú sử dụng AI
-- AI hỗ trợ phân tích yêu cầu, chuẩn hóa mã nguồn theo cấu trúc thư mục, viết bộ test biên bằng `pytest` và đối chiếu chéo số liệu đầu ra.
-- Toàn bộ logic nghiệp vụ, thứ tự ưu tiên xử lý lỗi và các trường hợp biên đều đã được tự rà soát lại và trực tiếp chạy kiểm chứng trước khi đóng gói nộp bài.
+- Sử dụng AI hỗ trợ phân tích đề bài, viết mã nguồn chuẩn hóa theo cấu trúc dự án, thiết kế bộ kiểm thử biên bằng `pytest`, và đối chiếu chéo toàn bộ số liệu kết xuất trước khi hoàn thiện.
